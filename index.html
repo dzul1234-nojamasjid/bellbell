@@ -102,21 +102,21 @@
 
     .top-bar {
       position: fixed;
-      top: 14px;
+      top: 12px;
       left: 50%;
       transform: translateX(-50%);
       z-index: 100;
       display: flex;
       align-items: center;
-      gap: 12px;
-      background: rgba(10, 15, 14, 0.65);
+      gap: 10px 14px;
+      background: rgba(10, 15, 14, 0.72);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
       border: 1px solid var(--card-border);
       padding: 8px 16px;
       border-radius: 999px;
       box-shadow: 0 8px 25px rgba(0,0,0,0.4);
-      max-width: 95vw;
+      max-width: 92vw;
       flex-wrap: wrap;
       justify-content: center;
     }
@@ -124,7 +124,7 @@
     .theme-dots {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 9px;
     }
 
     .theme-btn {
@@ -418,7 +418,7 @@
       border-radius: 0 14px 14px 0;
       padding: 22px 24px;
       margin-top: 22px;
-      scroll-margin-top: 90px;
+      scroll-margin-top: 125px;
       transition: box-shadow 0.4s ease, background 0.4s ease;
     }
 
@@ -452,7 +452,8 @@
 
     .section-sub {
       text-align: center;
-      font-size: 0.9rem;
+      font-size: 0.92rem;
+      line-height: 1.5;
       color: var(--text-muted);
       margin-bottom: 22px;
     }
@@ -472,11 +473,35 @@
     }
 
     @media (max-width: 560px) {
+      .top-bar {
+        border-radius: 22px;
+        padding: 10px 14px;
+        gap: 8px;
+        width: 88vw;
+      }
+      .divider {
+        display: none;
+      }
+      .theme-dots {
+        width: 100%;
+        justify-content: center;
+      }
+      .audio-controls {
+        width: 100%;
+        justify-content: center;
+      }
+      .container {
+        padding-top: 118px;
+      }
       .form-row {
         grid-template-columns: 1fr;
       }
       .card-box {
         padding: 26px 18px;
+      }
+      .viewer-badge {
+        font-size: 0.8rem;
+        padding: 6px 14px;
       }
     }
 
@@ -656,7 +681,7 @@
 
     <section class="card-box">
       <h2 class="section-heading">✨ Wishes From Family & Friends ✨</h2>
-      <p class="section-sub">Leave your congratulations for Isabelle (Bell Bell) below!</p>
+      <p class="section-sub">Leave your congratulations for Isabelle<br>(Bell Bell) below!</p>
 
       <form id="wish-form" class="guest-form">
         <div class="form-row">
@@ -770,8 +795,6 @@
       }
 
       if (gradVideo) {
-        // Keep background music playing since stage video is muted!
-        // When stage video finishes, auto-scroll down and read Uncle Dzul's wish!
         gradVideo.addEventListener("ended", () => {
           if (!hasAutoReadAfterVideo) {
             hasAutoReadAfterVideo = true;
@@ -809,7 +832,6 @@
             gradVideo.muted = true;
             gradVideo.currentTime = 0;
             gradVideo.play().catch(() => {
-              // Fallback: if browser blocks video autoplay, read wish after short delay
               setTimeout(() => speakUncleWish(), 800);
             });
           } else {
