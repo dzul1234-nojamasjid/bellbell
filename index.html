@@ -643,7 +643,7 @@
       </div>
 
       <div class="video-frame">
-        <video id="grad-video" src="bellbell.mp4" controls playsinline preload="metadata"></video>
+        <video id="grad-video" src="bellbell.mp4" muted controls playsinline preload="auto"></video>
       </div>
 
       <div id="wish-letter-box" class="wish-letter">
@@ -692,7 +692,7 @@
         });
       });
 
-      // 3. AUDIO, AUTO-SCROLL & TEXT-TO-SPEECH READING LOGIC
+      // 3. AUDIO, VIDEO-FIRST SEQUENCE & AUTO-SCROLL READING LOGIC
       const bgMusic = document.getElementById("bg-music");
       const gradVideo = document.getElementById("grad-video");
       const toggleMusicBtn = document.getElementById("toggle-music-btn");
@@ -701,10 +701,11 @@
       const wishTextEl = document.getElementById("uncle-wish-text");
 
       let isMusicMuted = false;
+      let hasAutoReadAfterVideo = false;
 
       function playBackgroundMusic() {
         if (!bgMusic || isMusicMuted) return;
-        bgMusic.volume = 0.38; // Noticeable yet gentle alongside voice
+        bgMusic.volume = 0.38;
         bgMusic.play().catch(() => {});
       }
 
@@ -769,22 +770,19 @@
       }
 
       if (gradVideo) {
-        gradVideo.addEventListener("play", () => {
-          if (bgMusic) bgMusic.pause();
-          if ("speechSynthesis" in window) window.speechSynthesis.cancel();
-          if (wishLetterBox) wishLetterBox.classList.remove("reading-active");
-        });
-
-        gradVideo.addEventListener("pause", () => {
-          if (!isMusicMuted) playBackgroundMusic();
-        });
-
+        // Keep background music playing since stage video is muted!
+        // When stage video finishes, auto-scroll down and read Uncle Dzul's wish!
         gradVideo.addEventListener("ended", () => {
-          if (!isMusicMuted) playBackgroundMusic();
+          if (!hasAutoReadAfterVideo) {
+            hasAutoReadAfterVideo = true;
+            setTimeout(() => {
+              speakUncleWish();
+            }, 350);
+          }
         });
       }
 
-      // 4. ENVELOPE OPEN TRIGGER + CONFETTI
+      // 4. ENVELOPE OPEN TRIGGER -> STAGE VIDEO AUTO-PLAYS FIRST
       const envelopeScreen = document.getElementById("envelope-screen");
       const mainCard = document.getElementById("main-card");
       const openEnvelopeBtn = document.getElementById("open-envelope-btn");
@@ -803,12 +801,20 @@
         openEnvelopeBtn.addEventListener("click", () => {
           if (envelopeScreen) envelopeScreen.classList.add("hidden");
           if (mainCard) mainCard.classList.add("revealed");
+          window.scrollTo({ top: 0, behavior: "smooth" });
           launchConfetti();
           playBackgroundMusic();
 
-          setTimeout(() => {
-            speakUncleWish();
-          }, 700);
+          if (gradVideo) {
+            gradVideo.muted = true;
+            gradVideo.currentTime = 0;
+            gradVideo.play().catch(() => {
+              // Fallback: if browser blocks video autoplay, read wish after short delay
+              setTimeout(() => speakUncleWish(), 800);
+            });
+          } else {
+            setTimeout(() => speakUncleWish(), 700);
+          }
 
           incrementViewerCount();
         });
