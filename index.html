@@ -1,259 +1,944 @@
-<script>
-    // =========================================================
-    // 1. CLOUDFLARE WORKER URL (NO SUPABASE KEYS IN HTML!)
-    // =========================================================
-    const WORKER_BASE_URL = "https://bellbell-wishes-api.YOUR-SUBDOMAIN.workers.dev";
-    const isWorkerConfigured = WORKER_BASE_URL.startsWith("https://") && !WORKER_BASE_URL.includes("YOUR-SUBDOMAIN");
+<!DOCTYPE html>
+<html lang="en" data-theme="emerald">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Congratulations Isabelle Pang (Bell Bell) — LLB (Hons)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
 
-    // =========================================================
-    // 2. THEME SWITCHER (EMERALD GREEN BY DEFAULT)
-    // =========================================================
-    const themeButtons = document.querySelectorAll(".theme-btn");
-    themeButtons.forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const selected = btn.getAttribute("data-set-theme");
-        document.documentElement.setAttribute("data-theme", selected);
-        themeButtons.forEach((b) => b.classList.remove("active"));
-        btn.classList.add("active");
-      });
-    });
-
-    // =========================================================
-    // 3. AUDIO & TEXT-TO-SPEECH AUTO-READ LOGIC
-    // =========================================================
-    const bgMusic = document.getElementById("bg-music");
-    const gradVideo = document.getElementById("grad-video");
-    const toggleMusicBtn = document.getElementById("toggle-music-btn");
-    const replayVoiceBtn = document.getElementById("replay-voice-btn");
-    const wishTextEl = document.getElementById("uncle-wish-text");
-
-    let isMusicMuted = false;
-
-    function playBackgroundMusic() {
-      if (isMusicMuted) return;
-      bgMusic.volume = 0.2;
-      bgMusic.play().catch(() => {});
+  <style>
+    :root, [data-theme="emerald"] {
+      --bg-gradient: radial-gradient(circle at top, #0d4b36 0%, #05261b 55%, #02140e 100%);
+      --card-bg: rgba(8, 43, 31, 0.86);
+      --card-border: rgba(212, 175, 55, 0.45);
+      --accent: #e6c252;
+      --accent-soft: rgba(230, 194, 82, 0.16);
+      --text-main: #f4fbf7;
+      --text-muted: #b7d7c8;
+      --input-bg: rgba(3, 24, 17, 0.75);
+      --envelope-body: linear-gradient(145deg, #0b4632, #06291d);
+      --envelope-flap: linear-gradient(180deg, #105c42, #083324);
+      --shadow-glow: 0 20px 60px rgba(0, 0, 0, 0.65), 0 0 30px rgba(230, 194, 82, 0.15);
     }
 
-    function speakUncleWish() {
-      if (!("speechSynthesis" in window)) return;
-      window.speechSynthesis.cancel();
-
-      const utterance = new SpeechSynthesisUtterance(wishTextEl.innerText.trim());
-      utterance.rate = 0.96;
-      utterance.pitch = 1.0;
-
-      const voices = window.speechSynthesis.getVoices();
-      const preferredVoice =
-        voices.find((v) => v.lang.startsWith("en") && v.name.includes("Natural")) ||
-        voices.find((v) => v.lang.startsWith("en-GB")) ||
-        voices.find((v) => v.lang.startsWith("en"));
-
-      if (preferredVoice) utterance.voice = preferredVoice;
-      window.speechSynthesis.speak(utterance);
+    [data-theme="dark"] {
+      --bg-gradient: radial-gradient(circle at top, #1e2028 0%, #0e1015 60%, #07080b 100%);
+      --card-bg: rgba(22, 24, 31, 0.88);
+      --card-border: rgba(212, 175, 55, 0.4);
+      --accent: #f0c95c;
+      --accent-soft: rgba(240, 201, 92, 0.14);
+      --text-main: #f5f5f7;
+      --text-muted: #a8adb8;
+      --input-bg: rgba(12, 13, 18, 0.8);
+      --envelope-body: linear-gradient(145deg, #22252e, #12141a);
+      --envelope-flap: linear-gradient(180deg, #2c303b, #181a21);
+      --shadow-glow: 0 20px 60px rgba(0, 0, 0, 0.8), 0 0 25px rgba(240, 201, 92, 0.12);
     }
 
-    if ("speechSynthesis" in window) {
-      window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+    [data-theme="blue"] {
+      --bg-gradient: radial-gradient(circle at top, #12386b 0%, #081d3b 55%, #040f21 100%);
+      --card-bg: rgba(11, 34, 68, 0.86);
+      --card-border: rgba(147, 197, 253, 0.45);
+      --accent: #fbbf24;
+      --accent-soft: rgba(251, 191, 36, 0.16);
+      --text-main: #f0f7ff;
+      --text-muted: #bad4f5;
+      --input-bg: rgba(5, 18, 38, 0.78);
+      --envelope-body: linear-gradient(145deg, #133c73, #092042);
+      --envelope-flap: linear-gradient(180deg, #1a4d91, #0d2b57);
+      --shadow-glow: 0 20px 60px rgba(0, 0, 0, 0.7), 0 0 30px rgba(96, 165, 250, 0.18);
     }
 
-    toggleMusicBtn.addEventListener("click", () => {
-      isMusicMuted = !isMusicMuted;
-      if (isMusicMuted) {
-        bgMusic.pause();
-        toggleMusicBtn.textContent = "🔇 Music: Off";
-      } else {
-        playBackgroundMusic();
-        toggleMusicBtn.textContent = "🔊 Music: On";
+    [data-theme="purple"] {
+      --bg-gradient: radial-gradient(circle at top, #3b185f 0%, #1f0b36 55%, #10041e 100%);
+      --card-bg: rgba(38, 15, 64, 0.86);
+      --card-border: rgba(232, 185, 255, 0.42);
+      --accent: #f3c65f;
+      --accent-soft: rgba(243, 198, 95, 0.16);
+      --text-main: #faf5ff;
+      --text-muted: #d8c2f0;
+      --input-bg: rgba(19, 6, 34, 0.8);
+      --envelope-body: linear-gradient(145deg, #421b6b, #230c3b);
+      --envelope-flap: linear-gradient(180deg, #542387, #2e114d);
+      --shadow-glow: 0 20px 60px rgba(0, 0, 0, 0.75), 0 0 30px rgba(192, 132, 252, 0.2);
+    }
+
+    [data-theme="gold"] {
+      --bg-gradient: radial-gradient(circle at top, #523b14 0%, #2b1e08 55%, #170f03 100%);
+      --card-bg: rgba(48, 34, 11, 0.88);
+      --card-border: rgba(252, 211, 77, 0.55);
+      --accent: #fde047;
+      --accent-soft: rgba(253, 224, 71, 0.16);
+      --text-main: #fffbeb;
+      --text-muted: #ebd79c;
+      --input-bg: rgba(26, 17, 4, 0.82);
+      --envelope-body: linear-gradient(145deg, #594015, #302109);
+      --envelope-flap: linear-gradient(180deg, #70511b, #3d2a0c);
+      --shadow-glow: 0 20px 60px rgba(0, 0, 0, 0.75), 0 0 35px rgba(253, 224, 71, 0.22);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      background: var(--bg-gradient);
+      color: var(--text-main);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      transition: background 0.5s ease, color 0.4s ease;
+      overflow-x: hidden;
+      padding-bottom: 60px;
+    }
+
+    .top-bar {
+      position: fixed;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: rgba(10, 15, 14, 0.65);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--card-border);
+      padding: 8px 16px;
+      border-radius: 999px;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.4);
+      max-width: 95vw;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .theme-dots {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .theme-btn {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 2px solid rgba(255,255,255,0.45);
+      cursor: pointer;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .theme-btn:hover, .theme-btn.active {
+      transform: scale(1.2);
+      border-color: #ffffff;
+      box-shadow: 0 0 10px rgba(255,255,255,0.6);
+    }
+
+    .dot-emerald { background: #10b981; }
+    .dot-dark    { background: #1f2937; }
+    .dot-blue    { background: #2563eb; }
+    .dot-purple  { background: #7c3aed; }
+    .dot-gold    { background: #eab308; }
+
+    .divider {
+      width: 1px;
+      height: 18px;
+      background: rgba(255,255,255,0.2);
+    }
+
+    .audio-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pill-btn {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid var(--card-border);
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .pill-btn:hover {
+      background: var(--accent);
+      color: #111;
+    }
+
+    #envelope-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      background: var(--bg-gradient);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      transition: opacity 0.8s ease, visibility 0.8s ease;
+    }
+
+    #envelope-screen.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .envelope-wrapper {
+      width: 100%;
+      max-width: 440px;
+      background: var(--envelope-body);
+      border: 2px solid var(--card-border);
+      border-radius: 18px;
+      padding: 42px 28px 36px;
+      text-align: center;
+      box-shadow: var(--shadow-glow);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .envelope-wrapper::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 110px;
+      background: var(--envelope-flap);
+      clip-path: polygon(0 0, 100% 0, 50% 100%);
+      border-bottom: 1px solid var(--card-border);
+      opacity: 0.9;
+    }
+
+    .envelope-content {
+      position: relative;
+      z-index: 2;
+      margin-top: 42px;
+    }
+
+    .scales-icon {
+      font-size: 2.3rem;
+      margin-bottom: 8px;
+      display: inline-block;
+    }
+
+    .env-to {
+      font-size: 0.8rem;
+      letter-spacing: 2.5px;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 6px;
+      font-weight: 700;
+    }
+
+    .env-name {
+      font-family: 'Cinzel', serif;
+      font-size: 1.75rem;
+      font-weight: 800;
+      line-height: 1.25;
+      margin-bottom: 4px;
+    }
+
+    .env-degree {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.2rem;
+      font-style: italic;
+      color: var(--text-muted);
+      margin-bottom: 26px;
+    }
+
+    .wax-seal-btn {
+      width: 96px;
+      height: 96px;
+      border-radius: 50%;
+      border: 3px solid #fef08a;
+      background: radial-gradient(circle at 30% 30%, #f59e0b, #b45309 70%, #78350f 100%);
+      color: #fffbeb;
+      font-family: 'Cinzel', serif;
+      font-weight: 800;
+      font-size: 0.85rem;
+      letter-spacing: 1px;
+      cursor: pointer;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.55), 0 0 20px rgba(245, 158, 11, 0.5);
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      animation: pulseSeal 2s infinite;
+    }
+
+    .wax-seal-btn:hover {
+      transform: scale(1.08);
+      box-shadow: 0 12px 30px rgba(0,0,0,0.65), 0 0 30px rgba(253, 224, 71, 0.8);
+    }
+
+    @keyframes pulseSeal {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+    }
+
+    .tap-hint {
+      margin-top: 14px;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .container {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 84px 18px 20px;
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 0.9s ease, transform 0.9s ease;
+    }
+
+    .container.revealed {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .viewer-badge-wrap {
+      text-align: center;
+      margin-bottom: 18px;
+    }
+
+    .viewer-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      padding: 6px 16px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      box-shadow: 0 4px 15px rgba(0,0,0,0.25);
+    }
+
+    .viewer-badge strong {
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .card-box {
+      background: var(--card-bg);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1.5px solid var(--card-border);
+      border-radius: 22px;
+      padding: 36px 28px;
+      box-shadow: var(--shadow-glow);
+      margin-bottom: 28px;
+      position: relative;
+    }
+
+    .card-box::after {
+      content: "";
+      position: absolute;
+      inset: 8px;
+      border: 1px solid var(--card-border);
+      border-radius: 15px;
+      pointer-events: none;
+      opacity: 0.45;
+    }
+
+    .header-crest {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    .crest-tag {
+      display: inline-block;
+      font-size: 0.78rem;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--accent);
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .grad-title {
+      font-family: 'Cinzel', serif;
+      font-size: clamp(1.75rem, 4vw, 2.55rem);
+      font-weight: 800;
+      line-height: 1.2;
+      color: var(--text-main);
+    }
+
+    .grad-nickname {
+      color: var(--accent);
+    }
+
+    .grad-subtitle {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.38rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-top: 6px;
+    }
+
+    .video-frame {
+      margin: 26px 0;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 2px solid var(--card-border);
+      background: #000;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.55);
+      position: relative;
+      z-index: 2;
+    }
+
+    video {
+      width: 100%;
+      max-height: 460px;
+      display: block;
+      object-fit: contain;
+      background: #000;
+    }
+
+    .wish-letter {
+      position: relative;
+      z-index: 2;
+      background: var(--accent-soft);
+      border-left: 4px solid var(--accent);
+      border-radius: 0 14px 14px 0;
+      padding: 22px 24px;
+      margin-top: 22px;
+    }
+
+    .wish-text {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.35rem;
+      line-height: 1.65;
+      color: var(--text-main);
+    }
+
+    .wish-signature {
+      margin-top: 16px;
+      font-family: 'Cinzel', serif;
+      font-weight: 700;
+      font-size: 1.05rem;
+      color: var(--accent);
+      text-align: right;
+    }
+
+    .section-heading {
+      font-family: 'Cinzel', serif;
+      font-size: 1.45rem;
+      color: var(--accent);
+      text-align: center;
+      margin-bottom: 6px;
+    }
+
+    .section-sub {
+      text-align: center;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      margin-bottom: 22px;
+    }
+
+    .guest-form {
+      position: relative;
+      z-index: 2;
+      display: grid;
+      gap: 14px;
+      margin-bottom: 28px;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    @media (max-width: 560px) {
+      .form-row {
+        grid-template-columns: 1fr;
       }
-    });
-
-    replayVoiceBtn.addEventListener("click", () => {
-      if (!gradVideo.paused) gradVideo.pause();
-      speakUncleWish();
-    });
-
-    gradVideo.addEventListener("play", () => {
-      bgMusic.pause();
-      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
-    });
-
-    gradVideo.addEventListener("pause", () => {
-      if (!isMusicMuted) playBackgroundMusic();
-    });
-
-    gradVideo.addEventListener("ended", () => {
-      if (!isMusicMuted) playBackgroundMusic();
-    });
-
-    // =========================================================
-    // 4. ENVELOPE OPEN TRIGGER + CONFETTI
-    // =========================================================
-    const envelopeScreen = document.getElementById("envelope-screen");
-    const mainCard = document.getElementById("main-card");
-    const openEnvelopeBtn = document.getElementById("open-envelope-btn");
-
-    function launchConfetti() {
-      if (typeof confetti !== "function") return;
-      confetti({
-        particleCount: 90,
-        spread: 75,
-        origin: { y: 0.6 },
-        colors: ["#e6c252", "#10b981", "#ffffff", "#f59e0b"]
-      });
-    }
-
-    openEnvelopeBtn.addEventListener("click", () => {
-      envelopeScreen.classList.add("hidden");
-      mainCard.classList.add("revealed");
-      launchConfetti();
-      playBackgroundMusic();
-
-      setTimeout(() => {
-        speakUncleWish();
-      }, 650);
-
-      incrementViewerCount();
-    });
-
-    // =========================================================
-    // 5. LIVE VIEWER COUNTER & GUESTBOOK VIA WORKER
-    // =========================================================
-    const viewerCountEl = document.getElementById("viewer-count");
-    const wishesContainer = document.getElementById("wishes-container");
-    const wishForm = document.getElementById("wish-form");
-    const submitWishBtn = document.getElementById("submit-wish-btn");
-
-    function escapeHTML(str) {
-      const div = document.createElement("div");
-      div.textContent = str;
-      return div.innerHTML;
-    }
-
-    function formatDate(isoString) {
-      const d = new Date(isoString);
-      return d.toLocaleDateString("en-SG", {
-        day: "numeric",
-        month: "short",
-        year: "numeric"
-      });
-    }
-
-    function renderWishes(wishes) {
-      if (!wishes || wishes.length === 0) {
-        wishesContainer.innerHTML =
-          '<div class="status-note">Be the first to leave a graduation wish for Bell Bell! 🎉</div>';
-        return;
-      }
-
-      wishesContainer.innerHTML = wishes
-        .map(
-          (w) => `
-          <div class="guest-card">
-            <div class="guest-header">
-              <span class="guest-name">${escapeHTML(w.sender_name)}</span>
-              ${w.relationship ? `<span class="guest-rel">${escapeHTML(w.relationship)}</span>` : ""}
-            </div>
-            <div class="guest-msg">${escapeHTML(w.message)}</div>
-            <div class="guest-time">${formatDate(w.created_at)}</div>
-          </div>
-        `
-        )
-        .join("");
-    }
-
-    async function loadInitialState() {
-      if (!isWorkerConfigured) {
-        viewerCountEl.textContent = localStorage.getItem("bellbell_views") || "1";
-        const saved = JSON.parse(localStorage.getItem("bellbell_local_wishes") || "[]");
-        renderWishes(saved);
-        return;
-      }
-
-      try {
-        const res = await fetch(`${WORKER_BASE_URL}/api/state`);
-        if (!res.ok) throw new Error("Failed to load");
-        const data = await res.json();
-        viewerCountEl.textContent = data.viewCount ?? 0;
-        renderWishes(data.wishes || []);
-      } catch (err) {
-        wishesContainer.innerHTML =
-          '<div class="status-note">Could not load wishes right now. Please refresh!</div>';
+      .card-box {
+        padding: 26px 18px;
       }
     }
 
-    async function incrementViewerCount() {
-      if (!isWorkerConfigured) {
-        const localViews = Number(localStorage.getItem("bellbell_views") || 0) + 1;
-        localStorage.setItem("bellbell_views", localViews);
-        viewerCountEl.textContent = localViews;
-        return;
-      }
-
-      try {
-        const res = await fetch(`${WORKER_BASE_URL}/api/view`, { method: "POST" });
-        if (!res.ok) return;
-        const data = await res.json();
-        if (typeof data.viewCount === "number") {
-          viewerCountEl.textContent = data.viewCount;
-        }
-      } catch (err) {}
+    input, textarea {
+      width: 100%;
+      background: var(--input-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
     }
 
-    wishForm.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const senderName = document.getElementById("sender-name").value.trim();
-      const relationship = document.getElementById("sender-rel").value.trim();
-      const message = document.getElementById("sender-msg").value.trim();
+    input:focus, textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
 
-      if (!senderName || !message) return;
+    textarea {
+      min-height: 92px;
+      resize: vertical;
+    }
 
-      submitWishBtn.disabled = true;
-      submitWishBtn.textContent = "Sending...";
+    .submit-btn {
+      background: linear-gradient(135deg, var(--accent), #d97706);
+      color: #111;
+      font-weight: 700;
+      font-size: 0.98rem;
+      border: none;
+      border-radius: 12px;
+      padding: 13px 20px;
+      cursor: pointer;
+      transition: transform 0.2s ease, opacity 0.2s ease;
+    }
 
-      if (!isWorkerConfigured) {
-        const saved = JSON.parse(localStorage.getItem("bellbell_local_wishes") || "[]");
-        saved.unshift({
-          sender_name: senderName,
-          relationship,
-          message,
-          created_at: new Date().toISOString()
+    .submit-btn:hover {
+      transform: translateY(-2px);
+      opacity: 0.95;
+    }
+
+    .submit-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .wishes-list {
+      position: relative;
+      z-index: 2;
+      display: grid;
+      gap: 14px;
+    }
+
+    .guest-card {
+      background: var(--input-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      padding: 16px 18px;
+      animation: fadeInUp 0.4s ease;
+    }
+
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .guest-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .guest-name {
+      font-weight: 700;
+      color: var(--accent);
+      font-size: 0.98rem;
+    }
+
+    .guest-rel {
+      font-size: 0.78rem;
+      background: var(--accent-soft);
+      color: var(--text-muted);
+      padding: 2px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--card-border);
+    }
+
+    .guest-msg {
+      font-size: 0.94rem;
+      line-height: 1.55;
+      color: var(--text-main);
+      white-space: pre-line;
+    }
+
+    .guest-time {
+      margin-top: 8px;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      opacity: 0.75;
+    }
+
+    .status-note {
+      text-align: center;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      padding: 10px;
+    }
+  </style>
+</head>
+<body>
+
+  <audio id="bg-music" src="bellbell.mp3" loop preload="auto"></audio>
+
+  <div class="top-bar">
+    <div class="theme-dots" title="Switch Card Theme">
+      <button type="button" class="theme-btn dot-emerald active" data-set-theme="emerald" aria-label="Emerald Green Mode"></button>
+      <button type="button" class="theme-btn dot-dark" data-set-theme="dark" aria-label="Midnight Dark Mode"></button>
+      <button type="button" class="theme-btn dot-blue" data-set-theme="blue" aria-label="Royal Blue Mode"></button>
+      <button type="button" class="theme-btn dot-purple" data-set-theme="purple" aria-label="Imperial Purple Mode"></button>
+      <button type="button" class="theme-btn dot-gold" data-set-theme="gold" aria-label="Champagne Gold Mode"></button>
+    </div>
+    <div class="divider"></div>
+    <div class="audio-controls">
+      <button type="button" id="toggle-music-btn" class="pill-btn">🔊 Music: On</button>
+      <button type="button" id="replay-voice-btn" class="pill-btn">🗣️ Replay Wish</button>
+    </div>
+  </div>
+
+  <div id="envelope-screen">
+    <div class="envelope-wrapper">
+      <div class="envelope-content">
+        <div class="scales-icon">⚖️🎓</div>
+        <div class="env-to">A Special Graduation Surprise For</div>
+        <h1 class="env-name">Isabelle Pang<br>(Bell Bell)</h1>
+        <div class="env-degree">Bachelor of Laws (LLB Hons)</div>
+
+        <button type="button" id="open-envelope-btn" class="wax-seal-btn">
+          <span>OPEN</span>
+          <span style="font-size:0.65rem; font-weight:500;">FROM UNCLE DZUL</span>
+        </button>
+        <div class="tap-hint">Tap the wax seal to open your card</div>
+      </div>
+    </div>
+  </div>
+
+  <main id="main-card" class="container">
+    <div class="viewer-badge-wrap">
+      <div class="viewer-badge">
+        <span>👀</span>
+        <span><strong id="viewer-count">1</strong> people have celebrated with Bell Bell</span>
+      </div>
+    </div>
+
+    <section class="card-box">
+      <div class="header-crest">
+        <div class="crest-tag">⚖️ Class of 2026 • Honours Graduate ⚖️</div>
+        <h1 class="grad-title">Congratulations,<br><span class="grad-nickname">Isabelle Pang (Bell Bell)!</span></h1>
+        <div class="grad-subtitle">Bachelor of Laws — LLB (Hons)</div>
+      </div>
+
+      <div class="video-frame">
+        <video id="grad-video" src="bellbell.mp4" controls playsinline preload="metadata"></video>
+      </div>
+
+      <div class="wish-letter">
+        <p id="uncle-wish-text" class="wish-text">
+          Congratulations, Bell Bell! From watching you grow up to seeing you graduate with a Bachelor of Laws with Honours—Uncle Dzul couldn't be prouder of you. All those late nights, thick law books, and hard work have finally paid off. May you always walk into every courtroom and every chapter of life with confidence, integrity, and a big heart. Well done, Counsellor!
+        </p>
+        <div class="wish-signature">— With pride & warm wishes, Uncle Dzul</div>
+      </div>
+    </section>
+
+    <section class="card-box">
+      <h2 class="section-heading">✨ Wishes From Family & Friends ✨</h2>
+      <p class="section-sub">Leave your congratulations for Isabelle (Bell Bell) below!</p>
+
+      <form id="wish-form" class="guest-form">
+        <div class="form-row">
+          <input type="text" id="sender-name" placeholder="Your Name (e.g., Auntie Mei / Alex)" required maxlength="60" />
+          <input type="text" id="sender-rel" placeholder="Relationship (e.g., Family, Uni Friend)" maxlength="50" />
+        </div>
+        <textarea id="sender-msg" placeholder="Write your graduation wish for Bell Bell..." required maxlength="600"></textarea>
+        <button type="submit" id="submit-wish-btn" class="submit-btn">Send Congratulations 🎓</button>
+      </form>
+
+      <div id="wishes-container" class="wishes-list">
+        <div class="status-note">Loading wishes...</div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      // 1. CLOUDFLARE WORKER URL (NO SUPABASE KEYS IN HTML!)
+      const WORKER_BASE_URL = "https://bellbell-wishes-api.YOUR-SUBDOMAIN.workers.dev";
+      const isWorkerConfigured =
+        WORKER_BASE_URL.startsWith("https://") && !WORKER_BASE_URL.includes("YOUR-SUBDOMAIN");
+
+      // 2. THEME SWITCHER (EMERALD GREEN BY DEFAULT)
+      const themeButtons = document.querySelectorAll(".theme-btn");
+      themeButtons.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const selected = btn.getAttribute("data-set-theme");
+          if (!selected) return;
+          document.documentElement.setAttribute("data-theme", selected);
+          themeButtons.forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
         });
-        localStorage.setItem("bellbell_local_wishes", JSON.stringify(saved));
-        renderWishes(saved);
-        wishForm.reset();
-        launchConfetti();
-        submitWishBtn.disabled = false;
-        submitWishBtn.textContent = "Send Congratulations 🎓";
-        return;
+      });
+
+      // 3. AUDIO & TEXT-TO-SPEECH AUTO-READ LOGIC
+      const bgMusic = document.getElementById("bg-music");
+      const gradVideo = document.getElementById("grad-video");
+      const toggleMusicBtn = document.getElementById("toggle-music-btn");
+      const replayVoiceBtn = document.getElementById("replay-voice-btn");
+      const wishTextEl = document.getElementById("uncle-wish-text");
+
+      let isMusicMuted = false;
+
+      function playBackgroundMusic() {
+        if (!bgMusic || isMusicMuted) return;
+        bgMusic.volume = 0.2;
+        bgMusic.play().catch(() => {});
       }
 
-      try {
-        const res = await fetch(`${WORKER_BASE_URL}/api/wishes`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            sender_name: senderName,
-            relationship,
-            message
-          })
+      function speakUncleWish() {
+        if (!wishTextEl || !("speechSynthesis" in window)) return;
+        window.speechSynthesis.cancel();
+
+        const utterance = new SpeechSynthesisUtterance(wishTextEl.innerText.trim());
+        utterance.rate = 0.96;
+        utterance.pitch = 1.0;
+
+        const voices = window.speechSynthesis.getVoices();
+        const preferredVoice =
+          voices.find((v) => v.lang.startsWith("en") && v.name.includes("Natural")) ||
+          voices.find((v) => v.lang.startsWith("en-GB")) ||
+          voices.find((v) => v.lang.startsWith("en"));
+
+        if (preferredVoice) utterance.voice = preferredVoice;
+        window.speechSynthesis.speak(utterance);
+      }
+
+      if ("speechSynthesis" in window) {
+        window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+      }
+
+      if (toggleMusicBtn) {
+        toggleMusicBtn.addEventListener("click", () => {
+          isMusicMuted = !isMusicMuted;
+          if (isMusicMuted) {
+            if (bgMusic) bgMusic.pause();
+            toggleMusicBtn.textContent = "🔇 Music: Off";
+          } else {
+            playBackgroundMusic();
+            toggleMusicBtn.textContent = "🔊 Music: On";
+          }
+        });
+      }
+
+      if (replayVoiceBtn) {
+        replayVoiceBtn.addEventListener("click", () => {
+          if (gradVideo && !gradVideo.paused) gradVideo.pause();
+          speakUncleWish();
+        });
+      }
+
+      if (gradVideo) {
+        gradVideo.addEventListener("play", () => {
+          if (bgMusic) bgMusic.pause();
+          if ("speechSynthesis" in window) window.speechSynthesis.cancel();
         });
 
-        const data = await res.json();
-        if (!res.ok) {
-          alert(data.error || "Could not send wish.");
-        } else {
-          wishForm.reset();
+        gradVideo.addEventListener("pause", () => {
+          if (!isMusicMuted) playBackgroundMusic();
+        });
+
+        gradVideo.addEventListener("ended", () => {
+          if (!isMusicMuted) playBackgroundMusic();
+        });
+      }
+
+      // 4. ENVELOPE OPEN TRIGGER + CONFETTI
+      const envelopeScreen = document.getElementById("envelope-screen");
+      const mainCard = document.getElementById("main-card");
+      const openEnvelopeBtn = document.getElementById("open-envelope-btn");
+
+      function launchConfetti() {
+        if (typeof confetti !== "function") return;
+        confetti({
+          particleCount: 90,
+          spread: 75,
+          origin: { y: 0.6 },
+          colors: ["#e6c252", "#10b981", "#ffffff", "#f59e0b"]
+        });
+      }
+
+      if (openEnvelopeBtn) {
+        openEnvelopeBtn.addEventListener("click", () => {
+          if (envelopeScreen) envelopeScreen.classList.add("hidden");
+          if (mainCard) mainCard.classList.add("revealed");
           launchConfetti();
-          await loadInitialState();
-        }
-      } catch (err) {
-        alert("Network error while sending wish.");
-      } finally {
-        submitWishBtn.disabled = false;
-        submitWishBtn.textContent = "Send Congratulations 🎓";
-      }
-    });
+          playBackgroundMusic();
 
-    loadInitialState();
+          setTimeout(() => {
+            speakUncleWish();
+          }, 650);
+
+          incrementViewerCount();
+        });
+      }
+
+      // 5. LIVE VIEWER COUNTER & GUESTBOOK VIA WORKER
+      const viewerCountEl = document.getElementById("viewer-count");
+      const wishesContainer = document.getElementById("wishes-container");
+      const wishForm = document.getElementById("wish-form");
+      const submitWishBtn = document.getElementById("submit-wish-btn");
+
+      function escapeHTML(str) {
+        const div = document.createElement("div");
+        div.textContent = str || "";
+        return div.innerHTML;
+      }
+
+      function formatDate(isoString) {
+        const d = new Date(isoString);
+        if (Number.isNaN(d.getTime())) return "";
+        return d.toLocaleDateString("en-SG", {
+          day: "numeric",
+          month: "short",
+          year: "numeric"
+        });
+      }
+
+      function renderWishes(wishes) {
+        if (!wishesContainer) return;
+        if (!wishes || wishes.length === 0) {
+          wishesContainer.innerHTML =
+            '<div class="status-note">Be the first to leave a graduation wish for Bell Bell! 🎉</div>';
+          return;
+        }
+
+        wishesContainer.innerHTML = wishes
+          .map(
+            (w) => `
+            <div class="guest-card">
+              <div class="guest-header">
+                <span class="guest-name">${escapeHTML(w.sender_name)}</span>
+                ${w.relationship ? `<span class="guest-rel">${escapeHTML(w.relationship)}</span>` : ""}
+              </div>
+              <div class="guest-msg">${escapeHTML(w.message)}</div>
+              <div class="guest-time">${formatDate(w.created_at)}</div>
+            </div>
+          `
+          )
+          .join("");
+      }
+
+      async function loadInitialState() {
+        if (!isWorkerConfigured) {
+          if (viewerCountEl) viewerCountEl.textContent = localStorage.getItem("bellbell_views") || "1";
+          const saved = JSON.parse(localStorage.getItem("bellbell_local_wishes") || "[]");
+          renderWishes(saved);
+          return;
+        }
+
+        try {
+          const res = await fetch(`${WORKER_BASE_URL}/api/state`);
+          if (!res.ok) throw new Error("Failed to load");
+          const data = await res.json();
+          if (viewerCountEl) viewerCountEl.textContent = data.viewCount ?? 0;
+          renderWishes(data.wishes || []);
+        } catch (err) {
+          if (wishesContainer) {
+            wishesContainer.innerHTML =
+              '<div class="status-note">Could not load wishes right now. Please refresh!</div>';
+          }
+        }
+      }
+
+      async function incrementViewerCount() {
+        if (!isWorkerConfigured) {
+          const localViews = Number(localStorage.getItem("bellbell_views") || 0) + 1;
+          localStorage.setItem("bellbell_views", localViews);
+          if (viewerCountEl) viewerCountEl.textContent = localViews;
+          return;
+        }
+
+        try {
+          const res = await fetch(`${WORKER_BASE_URL}/api/view`, { method: "POST" });
+          if (!res.ok) return;
+          const data = await res.json();
+          if (typeof data.viewCount === "number" && viewerCountEl) {
+            viewerCountEl.textContent = data.viewCount;
+          }
+        } catch (err) {}
+      }
+
+      if (wishForm) {
+        wishForm.addEventListener("submit", async (e) => {
+          e.preventDefault();
+          const nameInput = document.getElementById("sender-name");
+          const relInput = document.getElementById("sender-rel");
+          const msgInput = document.getElementById("sender-msg");
+
+          const senderName = (nameInput?.value || "").trim();
+          const relationship = (relInput?.value || "").trim();
+          const message = (msgInput?.value || "").trim();
+
+          if (!senderName || !message) return;
+
+          if (submitWishBtn) {
+            submitWishBtn.disabled = true;
+            submitWishBtn.textContent = "Sending...";
+          }
+
+          if (!isWorkerConfigured) {
+            const saved = JSON.parse(localStorage.getItem("bellbell_local_wishes") || "[]");
+            saved.unshift({
+              sender_name: senderName,
+              relationship,
+              message,
+              created_at: new Date().toISOString()
+            });
+            localStorage.setItem("bellbell_local_wishes", JSON.stringify(saved));
+            renderWishes(saved);
+            wishForm.reset();
+            launchConfetti();
+            if (submitWishBtn) {
+              submitWishBtn.disabled = false;
+              submitWishBtn.textContent = "Send Congratulations 🎓";
+            }
+            return;
+          }
+
+          try {
+            const res = await fetch(`${WORKER_BASE_URL}/api/wishes`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                sender_name: senderName,
+                relationship,
+                message
+              })
+            });
+
+            const data = await res.json();
+            if (!res.ok) {
+              alert(data.error || "Could not send wish.");
+            } else {
+              wishForm.reset();
+              launchConfetti();
+              await loadInitialState();
+            }
+          } catch (err) {
+            alert("Network error while sending wish.");
+          } finally {
+            if (submitWishBtn) {
+              submitWishBtn.disabled = false;
+              submitWishBtn.textContent = "Send Congratulations 🎓";
+            }
+          }
+        });
+      }
+
+      loadInitialState();
+    });
   </script>
+</body>
+</html>
