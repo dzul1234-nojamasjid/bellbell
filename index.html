@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="emerald">
+<html lang="en" data-theme="gold">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -10,7 +10,21 @@
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
 
   <style>
-    :root, [data-theme="emerald"] {
+    :root, [data-theme="gold"] {
+      --bg-gradient: radial-gradient(circle at top, #523b14 0%, #2b1e08 55%, #170f03 100%);
+      --card-bg: rgba(48, 34, 11, 0.88);
+      --card-border: rgba(252, 211, 77, 0.55);
+      --accent: #fde047;
+      --accent-soft: rgba(253, 224, 71, 0.16);
+      --text-main: #fffbeb;
+      --text-muted: #ebd79c;
+      --input-bg: rgba(26, 17, 4, 0.82);
+      --envelope-body: linear-gradient(145deg, #594015, #302109);
+      --envelope-flap: linear-gradient(180deg, #70511b, #3d2a0c);
+      --shadow-glow: 0 20px 60px rgba(0, 0, 0, 0.75), 0 0 35px rgba(253, 224, 71, 0.22);
+    }
+
+    [data-theme="emerald"] {
       --bg-gradient: radial-gradient(circle at top, #0d4b36 0%, #05261b 55%, #02140e 100%);
       --card-bg: rgba(8, 43, 31, 0.86);
       --card-border: rgba(212, 175, 55, 0.45);
@@ -66,24 +80,14 @@
       --shadow-glow: 0 20px 60px rgba(0, 0, 0, 0.75), 0 0 30px rgba(192, 132, 252, 0.2);
     }
 
-    [data-theme="gold"] {
-      --bg-gradient: radial-gradient(circle at top, #523b14 0%, #2b1e08 55%, #170f03 100%);
-      --card-bg: rgba(48, 34, 11, 0.88);
-      --card-border: rgba(252, 211, 77, 0.55);
-      --accent: #fde047;
-      --accent-soft: rgba(253, 224, 71, 0.16);
-      --text-main: #fffbeb;
-      --text-muted: #ebd79c;
-      --input-bg: rgba(26, 17, 4, 0.82);
-      --envelope-body: linear-gradient(145deg, #594015, #302109);
-      --envelope-flap: linear-gradient(180deg, #70511b, #3d2a0c);
-      --shadow-glow: 0 20px 60px rgba(0, 0, 0, 0.75), 0 0 35px rgba(253, 224, 71, 0.22);
-    }
-
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
     }
 
     body {
@@ -138,11 +142,11 @@
       box-shadow: 0 0 10px rgba(255,255,255,0.6);
     }
 
+    .dot-gold    { background: #eab308; }
     .dot-emerald { background: #10b981; }
     .dot-dark    { background: #1f2937; }
     .dot-blue    { background: #2563eb; }
     .dot-purple  { background: #7c3aed; }
-    .dot-gold    { background: #eab308; }
 
     .divider {
       width: 1px;
@@ -414,6 +418,12 @@
       border-radius: 0 14px 14px 0;
       padding: 22px 24px;
       margin-top: 22px;
+      scroll-margin-top: 90px;
+      transition: box-shadow 0.4s ease, background 0.4s ease;
+    }
+
+    .wish-letter.reading-active {
+      box-shadow: 0 0 28px var(--accent-soft);
     }
 
     .wish-text {
@@ -587,11 +597,11 @@
 
   <div class="top-bar">
     <div class="theme-dots" title="Switch Card Theme">
-      <button type="button" class="theme-btn dot-emerald active" data-set-theme="emerald" aria-label="Emerald Green Mode"></button>
+      <button type="button" class="theme-btn dot-gold active" data-set-theme="gold" aria-label="Champagne Gold Mode"></button>
+      <button type="button" class="theme-btn dot-emerald" data-set-theme="emerald" aria-label="Emerald Green Mode"></button>
       <button type="button" class="theme-btn dot-dark" data-set-theme="dark" aria-label="Midnight Dark Mode"></button>
       <button type="button" class="theme-btn dot-blue" data-set-theme="blue" aria-label="Royal Blue Mode"></button>
       <button type="button" class="theme-btn dot-purple" data-set-theme="purple" aria-label="Imperial Purple Mode"></button>
-      <button type="button" class="theme-btn dot-gold" data-set-theme="gold" aria-label="Champagne Gold Mode"></button>
     </div>
     <div class="divider"></div>
     <div class="audio-controls">
@@ -636,7 +646,7 @@
         <video id="grad-video" src="bellbell.mp4" controls playsinline preload="metadata"></video>
       </div>
 
-      <div class="wish-letter">
+      <div id="wish-letter-box" class="wish-letter">
         <p id="uncle-wish-text" class="wish-text">
           Congratulations, Bell Bell! From watching you grow up to seeing you graduate with a Bachelor of Laws with Honours—Uncle Dzul couldn't be prouder of you. All those late nights, thick law books, and hard work have finally paid off. May you always walk into every courtroom and every chapter of life with confidence, integrity, and a big heart. Well done, Counsellor!
         </p>
@@ -670,7 +680,7 @@
       const isWorkerConfigured =
         WORKER_BASE_URL.startsWith("https://") && !WORKER_BASE_URL.includes("YOUR-SUBDOMAIN");
 
-      // 2. THEME SWITCHER (EMERALD GREEN BY DEFAULT)
+      // 2. THEME SWITCHER (GOLDEN BY DEFAULT, GREEN & OTHERS AVAILABLE)
       const themeButtons = document.querySelectorAll(".theme-btn");
       themeButtons.forEach((btn) => {
         btn.addEventListener("click", () => {
@@ -682,24 +692,31 @@
         });
       });
 
-      // 3. AUDIO & TEXT-TO-SPEECH AUTO-READ LOGIC
+      // 3. AUDIO, AUTO-SCROLL & TEXT-TO-SPEECH READING LOGIC
       const bgMusic = document.getElementById("bg-music");
       const gradVideo = document.getElementById("grad-video");
       const toggleMusicBtn = document.getElementById("toggle-music-btn");
       const replayVoiceBtn = document.getElementById("replay-voice-btn");
+      const wishLetterBox = document.getElementById("wish-letter-box");
       const wishTextEl = document.getElementById("uncle-wish-text");
 
       let isMusicMuted = false;
 
       function playBackgroundMusic() {
         if (!bgMusic || isMusicMuted) return;
-        bgMusic.volume = 0.2;
+        bgMusic.volume = 0.38; // Noticeable yet gentle alongside voice
         bgMusic.play().catch(() => {});
+      }
+
+      function scrollToWishParagraph() {
+        if (!wishLetterBox) return;
+        wishLetterBox.scrollIntoView({ behavior: "smooth", block: "center" });
       }
 
       function speakUncleWish() {
         if (!wishTextEl || !("speechSynthesis" in window)) return;
         window.speechSynthesis.cancel();
+        scrollToWishParagraph();
 
         const utterance = new SpeechSynthesisUtterance(wishTextEl.innerText.trim());
         utterance.rate = 0.96;
@@ -712,6 +729,18 @@
           voices.find((v) => v.lang.startsWith("en"));
 
         if (preferredVoice) utterance.voice = preferredVoice;
+
+        utterance.onstart = () => {
+          if (wishLetterBox) wishLetterBox.classList.add("reading-active");
+          scrollToWishParagraph();
+        };
+        utterance.onend = () => {
+          if (wishLetterBox) wishLetterBox.classList.remove("reading-active");
+        };
+        utterance.onerror = () => {
+          if (wishLetterBox) wishLetterBox.classList.remove("reading-active");
+        };
+
         window.speechSynthesis.speak(utterance);
       }
 
@@ -743,6 +772,7 @@
         gradVideo.addEventListener("play", () => {
           if (bgMusic) bgMusic.pause();
           if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+          if (wishLetterBox) wishLetterBox.classList.remove("reading-active");
         });
 
         gradVideo.addEventListener("pause", () => {
@@ -765,7 +795,7 @@
           particleCount: 90,
           spread: 75,
           origin: { y: 0.6 },
-          colors: ["#e6c252", "#10b981", "#ffffff", "#f59e0b"]
+          colors: ["#fde047", "#10b981", "#ffffff", "#f59e0b"]
         });
       }
 
@@ -778,7 +808,7 @@
 
           setTimeout(() => {
             speakUncleWish();
-          }, 650);
+          }, 700);
 
           incrementViewerCount();
         });
